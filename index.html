@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>신나는 AR 전통문화 체험 - 다듬이질 하기</title>
+    <script src="https://aframe.io/releases/1.2.0/aframe.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+    
+    <style>
+        /* 화면 UI 스타일링 */
+        #ui-container {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            text-align: center;
+            width: 90%;
+            font-family: 'Malgun Gothic', sans-serif;
+        }
+        .btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 15px 32px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .btn:active { background-color: #3e8e41; }
+        #guide-text {
+            color: white;
+            background-color: rgba(0,0,0,0.6);
+            padding: 8px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body style="margin: 0; overflow: hidden;">
+
+    <div id="ui-container">
+        <div id="guide-text">카메라로 HIRO 마커를 비추고 '다듬이질 시작!' 버튼을 누르세요.</div>
+        <button class="btn" id="beat-btn">두드리기! (탁, 탁)</button>
+    </div>
+
+    <audio id="sound-effect" src="https://actions.google.com/sounds/v1/foley/wood_plank_impact.ogg" preload="auto"></audio>
+
+    <a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false;">
+        
+        <a-marker preset="hiro">
+            
+            <a-cylinder 
+                position="0 0 0" 
+                rotation="0 0 0" 
+                radius="0.6" 
+                height="0.2" 
+                color="#CCCCCC" 
+                roughness="0.8">
+            </a-cylinder>
+            
+            <a-cylinder id="bat-left"
+                position="-0.2 0.3 0" 
+                rotation="0 0 15" 
+                radius="0.04" 
+                height="0.4" 
+                color="#D2B48C">
+            </a-cylinder>
+
+            <a-cylinder id="bat-right"
+                position="0.2 0.3 0" 
+                rotation="0 0 -15" 
+                radius="0.04" 
+                height="0.4" 
+                color="#D2B48C">
+            </a-cylinder>
+
+        </a-marker>
+
+        <a-entity camera></a-entity>
+    </a-scene>
+
+    <script>
+        // 상호작용 및 애니메이션 스크립트
+        const btn = document.getElementById('beat-btn');
+        const sound = document.getElementById('sound-effect');
+        const batLeft = document.getElementById('bat-left');
+        const batRight = document.getElementById('bat-right');
+
+        let toggle = true;
+
+        btn.addEventListener('click', () => {
+            // 1. 소리 재생 (모바일 브라우저 정책상 사용자 인터랙션 후 재생 가능)
+            sound.currentTime = 0;
+            sound.play();
+
+            // 2. 방망이 번갈아가며 두드리는 애니메이션 효과 (A-Frame 속성 변경)
+            if (toggle) {
+                // 왼쪽 방망이 내려치기
+                batLeft.setAttribute('animation', 'property: rotation; to: 0 0 0; dur: 100; dir: alternate; loop: 1;');
+                batLeft.setAttribute('animation__pos', 'property: position; to: -0.2 0.1 0; dur: 100; dir: alternate; loop: 1;');
+                
+                // 오른쪽 방망이는 대기 위치로
+                batRight.setAttribute('rotation', '0 0 -30');
+                batRight.setAttribute('position', '0.2 0.4 0');
+            } else {
+                // 오른쪽 방망이 내려치기
+                batRight.setAttribute('animation', 'property: rotation; to: 0 0 0; dur: 100; dir: alternate; loop: 1;');
+                batRight.setAttribute('animation__pos', 'property: position; to: 0.2 0.1 0; dur: 100; dir: alternate; loop: 1;');
+                
+                // 왼쪽 방망이는 대기 위치로
+                batLeft.setAttribute('rotation', '0 0 30');
+                batLeft.setAttribute('position', '-0.2 0.4 0');
+            }
+            toggle = !toggle;
+        });
+    </script>
+</body>
+</html>
